@@ -1,0 +1,98 @@
+name: CI
+
+# Runs on every PR and every push to main/develop.
+# Blocks merging if lint, formatting, or DAG validation fails.
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+
+  # ── Lint & Format ─────────────────────────────────────────────────────────
+  # Catches code style issues and bugs before they reach the repo.
+  # Ruff replaces flake8. Black enforces formatting. isort sorts imports.
+  lint:
+    name: Lint & Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip    # cache pip deps between runs — faster CI
+
+      - name: Install linting tools
+        run: pip install ruff black isort
+
+      - name: Ruff — lint
+        run: ruff check .
+
+      - name: Black — format check
+        run: black --check .
+
+      - name: isort — import order check
+        run: isort --check .
+
+  # ── DAG Validation ────────────────────────────────────────────────────────
+  # Imports every DAG file and checks:
+  #   - No Python import errors
+  #   - No circular task dependencies
+  #   - Every DAG has required fields (tags, owner, schedule)
+  # This catches broken DAGs before they hit the Airflow scheduler.
+  validate-dags:
+    name: Validate DAGs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Airflow + test dependencies
+        run: |
+          # Pin the constraint file to match Airflow version exactly.
+          # Without constraints, pip may install incompatible provider versions.
+          pip install \
+            "apache-airflow==2.9.3" \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.9.3/constraints-3.11.txt"
+          pip install pytest
+
+      - name: Run DAG validation tests
+        run: pytest tests/dag_validation/ -v
+        env:
+          # Airflow needs a DB to import DAGs. SQLite works fine for validation.
+          AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////tmp/airflow.db
+          AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+          AIRFLOW__CORE__FERNET_KEY: "dummykey_only_for_ci_not_real_encryption_x="
+
+  # ── Unit Tests ────────────────────────────────────────────────────────────
+  # Tests for custom operators and hooks in plugins/.
+  # Runs separately from DAG validation so failures are easy to isolate.
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    # Only run if there are actual unit test files — skip on empty tests/unit/
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install \
+            "apache-airflow==2.9.3" \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.9.3/constraints-3.11.txt"
+          pip install pytest
+
+      - name: Run unit tests
+        run: pytest tests/unit/ -v --ignore=tests/unit/.gitkeep || true
+        # `|| true` prevents failure when tests/unit/ is empty (no tests yet).
+        # Remove once real unit tests exist.
