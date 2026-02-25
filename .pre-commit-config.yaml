@@ -1,0 +1,32 @@
+repos:
+  # ── Ruff — linter (catches bugs, unused imports, bad patterns) ────────────
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.4.4
+    hooks:
+      - id: ruff
+        args: [--fix]          # auto-fix safe issues (e.g. unused imports)
+
+  # ── Black — code formatter (enforces consistent style) ───────────────────
+  - repo: https://github.com/psf/black
+    rev: 24.4.2
+    hooks:
+      - id: black
+        language_version: python3.11
+
+  # ── isort — import sorter (groups: stdlib → third-party → local) ─────────
+  - repo: https://github.com/PyCQA/isort
+    rev: 5.13.2
+    hooks:
+      - id: isort
+
+  # ── General file hygiene ──────────────────────────────────────────────────
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: check-yaml          # catches broken YAML (docker-compose, configs)
+      - id: check-json          # catches broken JSON
+      - id: end-of-file-fixer   # ensures every file ends with a newline
+      - id: trailing-whitespace # removes trailing spaces
+      - id: check-merge-conflict # blocks committing unresolved merge conflicts
+      - id: check-added-large-files
+        args: [--maxkb=500]     # blocks files over 500KB (catches accidental data files)

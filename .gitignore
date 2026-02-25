@@ -1,0 +1,61 @@
+# ── Virtual environments ──────────────────────────────────────────────────────
+myvenv/
+.venv/
+venv/
+env/
+
+# ── Python cache ──────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]          # .pyc .pyo .pyd — compiled bytecode, auto-generated
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# ── Secrets & environment variables ──────────────────────────────────────────
+# NEVER commit real credentials. Only .env.example (with dummy values) is committed.
+.env
+.env.*
+!.env.example      # exception: the template file is safe to commit
+
+# ── Airflow ───────────────────────────────────────────────────────────────────
+airflow.db         # SQLite DB used when running Airflow locally without Docker
+airflow.cfg        # local config — contains instance-specific settings
+webserver_config.py
+logs/              # Airflow task logs — can be GBs, never commit
+standalone_admin_password.txt
+
+# ── dbt ───────────────────────────────────────────────────────────────────────
+workloads/dbt/project/target/    # compiled dbt artifacts
+workloads/dbt/project/dbt_packages/
+profiles.yml                     # contains DB credentials
+
+# ── Data files ────────────────────────────────────────────────────────────────
+# Raw data should live in object storage (MinIO/S3), not in git
+*.csv
+*.parquet
+*.json.gz
+*.avro
+data/
+
+# ── Testing & coverage ────────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# ── Linting & type checking ───────────────────────────────────────────────────
+.ruff_cache/
+.mypy_cache/
+
+# ── Jupyter ───────────────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb            # notebooks don't belong in a pipeline repo
+
+# ── OS & editor files ─────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/           # editor settings are personal — use workspace settings instead
+*.swp
+*.swo

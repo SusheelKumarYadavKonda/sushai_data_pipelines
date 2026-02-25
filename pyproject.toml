@@ -1,0 +1,91 @@
+[project]
+name = "data-pipelines"
+version = "0.1.0"
+description = "A complete Data Pipeline repo to use as a template for your own projects"
+readme = "README.md"
+requires-python = ">=3.11"
+
+# Runtime deps are intentionally minimal here.
+# Airflow + heavy packages are installed inside Docker via requirements.txt.
+# Only include packages needed to run scripts OUTSIDE of Docker (e.g. bootstrap scripts).
+dependencies = [
+    "apache-airflow>=2.9.0",
+    "boto3>=1.34",           # S3 / MinIO
+    "pandas>=2.0",
+    "psycopg2-binary>=2.9",  # Postgres driver
+    "requests>=2.31",
+]
+
+# Dev-only tools — installed locally for linting, testing, pre-commit.
+# Install with: pip install -e ".[dev]"
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.4",
+    "black>=24.0",
+    "isort>=5.13",
+    "pytest>=8.0",
+    "pre-commit>=3.7",
+]
+
+# ---------------------------------------------------------------------------
+# Ruff — fast Python linter (replaces flake8 + pylint for most cases)
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+# Rule sets:
+#   E / W  → pycodestyle errors and warnings
+#   F      → pyflakes (undefined names, unused imports)
+#   I      → isort (import order)
+#   UP     → pyupgrade (modernize Python syntax)
+#   B      → flake8-bugbear (common bug patterns)
+select = ["E", "W", "F", "I", "UP", "B"]
+
+# Ignore rules that conflict with Black's formatting
+ignore = [
+    "E501",  # line too long — Black handles this
+    "W503",  # line break before binary operator — style choice
+]
+
+# Don't lint generated files, migrations, or the venv
+exclude = [
+    ".git",
+    "__pycache__",
+    "myvenv",
+    ".venv",
+    "build",
+    "dist",
+]
+
+# ---------------------------------------------------------------------------
+# Black — opinionated code formatter
+# ---------------------------------------------------------------------------
+[tool.black]
+line-length = 120
+target-version = ["py311"]
+exclude = '''
+/(
+    myvenv
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+# ---------------------------------------------------------------------------
+# isort — sorts and groups imports consistently
+# profile = "black" makes isort compatible with Black's import formatting
+# ---------------------------------------------------------------------------
+[tool.isort]
+profile = "black"
+line_length = 120
+known_first_party = ["dags", "plugins", "workloads", "include"]
+
+# ---------------------------------------------------------------------------
+# pytest — test runner config
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]        # where pytest looks for tests
+pythonpath = ["."]           # allows imports like: from dags.utils import foo
+addopts = "-v --tb=short"   # verbose output, short tracebacks on failure
