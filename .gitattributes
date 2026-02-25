@@ -1,0 +1,43 @@
+# Tell Git how to handle line endings for every file type.
+# This ensures consistent behaviour across Windows, Mac, and Linux,
+# and inside Docker containers (which are always Linux).
+
+# Default: normalize all text files to LF in the repo,
+# let Git convert to CRLF on Windows checkout if needed.
+* text=auto eol=lf
+
+# Python — always LF (Linux Docker containers expect this)
+*.py    text eol=lf
+
+# Shell scripts — must be LF or they break inside containers
+*.sh    text eol=lf
+
+# Config / data files — LF
+*.yaml  text eol=lf
+*.yml   text eol=lf
+*.toml  text eol=lf
+*.json  text eol=lf
+*.sql   text eol=lf
+*.md    text eol=lf
+*.env   text eol=lf
+*.cfg   text eol=lf
+*.ini   text eol=lf
+
+# Docker — LF (runs on Linux)
+Dockerfile      text eol=lf
+*.dockerfile    text eol=lf
+
+# Windows batch files — must be CRLF or they break on Windows
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+
+# Binary files — tell Git not to touch them at all
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.gz    binary
+*.zip   binary
+*.parquet binary
+*.avro  binary
